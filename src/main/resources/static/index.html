@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectManager Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s infinite'
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceGentle {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .modal.show {
+            display: flex !important;
+        }
+
+        /* Dynamic Content Styles */
+        .project-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dark .project-card {
+            background-color: #1f2937;
+            border-color: #374151;
+        }
+
+        .project-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .project-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .dark .project-title {
+            color: white;
+        }
+
+        .project-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .dark .status-active {
+            background-color: #064e3b;
+            color: #6ee7b7;
+        }
+
+        .status-draft {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .dark .status-draft {
+            background-color: #374151;
+            color: #d1d5db;
+        }
+
+        .status-completed {
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .project-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background-color: #f9fafb;
+            border-radius: 0.5rem;
+        }
+
+        .dark .project-stats {
+            background-color: #374151;
+        }
+
+        .project-stat-number {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .dark .project-stat-number {
+            color: white;
+        }
+
+        .project-stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .dark .project-stat-label {
+            color: #d1d5db;
+        }
+
+        .project-progress {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+
+        .dark .progress-label {
+            color: #d1d5db;
+        }
+
+        .progress-bar {
+            height: 0.5rem;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .dark .progress-bar {
+            background-color: #4b5563;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #3b82f6;
+            transition: width 0.5s ease;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 1rem;
+        }
+
+        .dark .project-actions {
+            border-top-color: #374151;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        .btn-secondary {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        .dark .btn-secondary {
+            background-color: #374151;
+            color: #e5e7eb;
+        }
+
+        .dark .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-danger {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-danger:hover {
+            background-color: #fecaca;
+        }
+
+        .task-list {
+            margin-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 1rem;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .dark .task-list {
+            border-top-color: #374151;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background-color: #f9fafb;
+            margin-bottom: 0.5rem;
+            border: 1px solid transparent;
+        }
+
+        .dark .task-item {
+            background-color: #374151;
+        }
+
+        .task-item:hover {
+            border-color: #e5e7eb;
+        }
+
+        .dark .task-item:hover {
+            border-color: #4b5563;
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .task-checkbox {
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.25rem;
+            margin-right: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .task-checkbox.completed {
+            background-color: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+
+        .task-text {
+            color: #374151;
+            transition: color 0.2s;
+        }
+
+        .dark .task-text {
+            color: #d1d5db;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            width: 20rem;
+            border-left: 4px solid #3b82f6;
+            animation: slideIn 0.3s ease-out;
+            margin-bottom: 1rem;
+        }
+
+        .dark .toast {
+            background-color: #1f2937;
+        }
+
+        .toast.success {
+            border-left-color: #10b981;
+        }
+
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+
+        .toast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .dark .toast-title {
+            color: white;
+        }
+
+        .toast-message {
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+
+        .dark .toast-message {
+            color: #d1d5db;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="h-full bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <div id="app" class="h-full">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="fixed inset-0 gradient-bg flex items-center justify-center z-50">
+            <div class="text-center text-white">
+                <div
+                    class="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-4">
+                </div>
+                <h2 class="text-2xl font-semibold mb-2">ProjectManager Pro</h2>
+                <p class="text-blue-100">Cargando aplicación...</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav id="navbar"
+            class="hidden bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <!-- Logo -->
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-project-diagram text-2xl text-primary-600 mr-3"></i>
+                            <span class="text-xl font-bold text-gray-900 dark:text-white">ProjectManager Pro</span>
+                        </div>
+                    </div>
+
+                    <!-- User menu -->
+                    <div class="flex items-center space-x-4">
+                        <!-- Theme toggle -->
+                        <button id="theme-toggle"
+                            class="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors">
+                            <i id="theme-icon" class="fas fa-moon text-lg"></i>
+                        </button>
+
+                        <!-- User dropdown -->
+                        <div class="relative">
+                            <button id="user-menu-button"
+                                class="flex items-center space-x-2 p-2 rounded-lg text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors">
+                                <div class="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-white text-sm"></i>
+                                </div>
+                                <span id="user-name" class="font-medium">Usuario</span>
+                                <i class="fas fa-chevron-down text-sm"></i>
+                            </button>
+
+                            <div id="user-dropdown"
+                                class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-1 z-50">
+                                <a href="#" onclick="showProfile()"
+                                    class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                    <i class="fas fa-user mr-3"></i>
+                                    Perfil
+                                </a>
+                                <a href="#" onclick="showSettings()"
+                                    class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                    <i class="fas fa-cog mr-3"></i>
+                                    Configuración
+                                </a>
+                                <hr class="my-1 border-gray-200 dark:border-gray-600">
+                                <a href="#" onclick="logout()"
+                                    class="flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900">
+                                    <i class="fas fa-sign-out-alt mr-3"></i>
+                                    Cerrar Sesión
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Auth Section -->
+        <div id="auth-section" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+            <!-- Floating shapes -->
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-white opacity-10 rounded-full animate-bounce-gentle">
+                </div>
+                <div class="absolute top-3/4 right-1/4 w-32 h-32 bg-white opacity-10 rounded-full animate-bounce-gentle"
+                    style="animation-delay: 1s;"></div>
+                <div class="absolute top-1/2 right-1/3 w-48 h-48 bg-white opacity-10 rounded-full animate-bounce-gentle"
+                    style="animation-delay: 2s;"></div>
+            </div>
+
+            <div class="relative z-10 w-full max-w-md">
+                <!-- Auth Card -->
+                <div class="glass-effect rounded-2xl shadow-2xl overflow-hidden">
+                    <!-- Header -->
+                    <div class="p-8 text-center text-white">
+                        <div class="mb-4">
+                            <i class="fas fa-project-diagram text-5xl mb-4"></i>
+                            <h1 class="text-3xl font-bold">ProjectManager Pro</h1>
+                        </div>
+                        <p class="text-blue-100">Gestiona tus proyectos con estilo profesional</p>
+                    </div>
+
+                    <!-- Login Form -->
+                    <div id="login-form" class="auth-form bg-white dark:bg-gray-800 p-8">
+                        <form onsubmit="login(event)" class="space-y-6">
+                            <div>
+                                <label
+                                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Usuario</label>
+                                <div class="relative">
+                                    <i class="fas fa-user absolute left-3 top-3 text-gray-400"></i>
+                                    <input type="text" id="login-username"
+                                        class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all"
+                                        placeholder="Ingresa tu usuario" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Contraseña</label>
+                                <div class="relative">
+                                    <i class="fas fa-lock absolute left-3 top-3 text-gray-400"></i>
+                                    <input type="password" id="login-password"
+                                        class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all"
+                                        placeholder="Ingresa tu contraseña" required>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="remember-me"
+                                        class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded">
+                                    <label for="remember-me"
+                                        class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
+                                        Recordar usuario
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+                                <span>Iniciar Sesión</span>
+                                <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </form>
+
+                        <div class="mt-6 text-center">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                                ¿No tienes cuenta?
+                                <button onclick="showRegister()"
+                                    class="text-primary-600 hover:text-primary-700 font-semibold">
+                                    Registrarse
+                                </button>
+                            </p>
+
+                            <!-- Demo credentials -->
+                            <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900 rounded-lg border-l-4 border-blue-500">
+                                <p class="text-sm text-blue-700 dark:text-blue-300">
+                                    <i class="fas fa-info-circle mr-1"></i>
+                                    <strong>Demo:</strong> finaluser / password123
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Register Form -->
+                    <div id="register-form" class="auth-form hidden bg-white dark:bg-gray-800 p-8">
+                        <form onsubmit="register(event)" class="space-y-6">
+                            <div>
+                                <label
+                                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Usuario</label>
+                                <div class="relative">
+                                    <i class="fas fa-user absolute left-3 top-3 text-gray-400"></i>
+                                    <input type="text" id="register-username"
+                                        class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all"
+                                        placeholder="Elige un usuario" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                                <div class="relative">
+                                    <i class="fas fa-envelope absolute left-3 top-3 text-gray-400"></i>
+                                    <input type="email" id="register-email"
+                                        class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all"
+                                        placeholder="tu@email.com" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Contraseña</label>
+                                <div class="relative">
+                                    <i class="fas fa-lock absolute left-3 top-3 text-gray-400"></i>
+                                    <input type="password" id="register-password"
+                                        class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all"
+                                        placeholder="Elige una contraseña" required>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                                <span>Crear Cuenta</span>
+                                <i class="fas fa-user-plus ml-2"></i>
+                            </button>
+                        </form>
+
+                        <div class="mt-6 text-center">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                                ¿Ya tienes cuenta?
+                                <button onclick="showLogin()"
+                                    class="text-primary-600 hover:text-primary-700 font-semibold">
+                                    Iniciar Sesión
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App -->
+        <main id="main-app" class="hidden min-h-screen bg-gray-50 dark:bg-gray-900">
+            <!-- Header -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                        <div class="mb-4 sm:mb-0">
+                            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">¡Bienvenido de vuelta!</h1>
+                            <p id="welcome-message" class="text-gray-600 dark:text-gray-400 mt-1">Aquí está tu resumen
+                                de proyectos</p>
+                        </div>
+                        <button onclick="showCreateProjectModal()"
+                            class="inline-flex items-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200">
+                            <i class="fas fa-plus mr-2"></i>
+                            Nuevo Proyecto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Projects -->
+                    <div
+                        class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center">
+                            <div
+                                class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-project-diagram text-blue-600 dark:text-blue-400 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Proyectos</p>
+                                <p id="total-projects" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Projects -->
+                    <div
+                        class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center">
+                            <div
+                                class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-play text-green-600 dark:text-green-400 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Proyectos Activos</p>
+                                <p id="active-projects" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Tasks -->
+                    <div
+                        class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center">
+                            <div
+                                class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-tasks text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tareas</p>
+                                <p id="total-tasks" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Completed Tasks -->
+                    <div
+                        class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center">
+                            <div
+                                class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-check text-purple-600 dark:text-purple-400 text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Completadas</p>
+                                <p id="completed-tasks" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <!-- Section Header -->
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 sm:mb-0">Mis Proyectos
+                            </h2>
+                            <div class="flex items-center space-x-3">
+                                <button onclick="loadProjects()"
+                                    class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                                    <i class="fas fa-sync-alt mr-2"></i>
+                                    Actualizar
+                                </button>
+
+                                <!-- View Toggle -->
+                                <div class="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                                    <button
+                                        class="view-btn active px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                                        data-view="grid">
+                                        <i class="fas fa-th-large"></i>
+                                    </button>
+                                    <button class="view-btn px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                                        data-view="list">
+                                        <i class="fas fa-list"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Projects Container -->
+                    <div class="p-6">
+                        <div id="projects-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                            <!-- Projects will be loaded here -->
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="empty-state" class="hidden text-center py-12">
+                            <div
+                                class="w-24 h-24 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i class="fas fa-project-diagram text-4xl text-gray-400 dark:text-gray-500"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">¡Comienza tu primer
+                                proyecto!</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-6 max-w-sm mx-auto">
+                                Crea un proyecto para organizar tus tareas y aumentar tu productividad
+                            </p>
+                            <button onclick="showCreateProjectModal()"
+                                class="inline-flex items-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200">
+                                <i class="fas fa-plus mr-2"></i>
+                                Crear Proyecto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Create Project Modal -->
+        <div id="create-project-modal"
+            class="modal fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full max-h-full overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Crear Nuevo Proyecto</h3>
+                        <button onclick="closeCreateProjectModal()"
+                            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <form onsubmit="createProject(event)" class="p-6">
+                    <div class="mb-6">
+                        <label for="project-name"
+                            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Nombre del Proyecto
+                        </label>
+                        <input type="text" id="project-name"
+                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all"
+                            placeholder="Ej: Aplicación Web E-commerce" required>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Escoge un nombre descriptivo para tu
+                            proyecto</p>
+                    </div>
+
+                    <div class="flex space-x-3">
+                        <button type="button" onclick="closeCreateProjectModal()"
+                            class="flex-1 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                            class="flex-1 px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors">
+                            <i class="fas fa-plus mr-2"></i>
+                            Crear Proyecto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Create Task Modal -->
+        <div id="task-modal"
+            class="modal fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full max-h-full overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Agregar Nueva Tarea</h3>
+                        <button onclick="closeTaskModal()"
+                            class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <form onsubmit="createTask(event)" class="p-6">
+                    <input type="hidden" id="task-project-id">
+                    <div class="mb-6">
+                        <label for="task-title" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Título de la Tarea
+                        </label>
+                        <input type="text" id="task-title"
+                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-all"
+                            placeholder="Ej: Diseñar interfaz de usuario" required>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Describe brevemente qué hay que hacer
+                        </p>
+                    </div>
+
+                    <div class="flex space-x-3">
+                        <button type="button" onclick="closeTaskModal()"
+                            class="flex-1 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                            class="flex-1 px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors">
+                            <i class="fas fa-plus mr-2"></i>
+                            Crear Tarea
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="fixed top-4 right-4 space-y-3 z-60">
+            <!-- Toasts will be added here -->
+        </div>
+    </div>
+
+    <script src="/js/app.js?v=3"></script>
+</body>
+
+</html>
